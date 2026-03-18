@@ -2,9 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
 <title>2048</title>
-<!-- 1. 添加PWA必要元标签 -->
 <meta name="theme-color" content="#faf8ef">
 <link rel="manifest" href="data:application/json;base64,eyJkb2NzIjoiIiwibmFtZSI6IjIwNDgiLCJzaXRlcyI6W3siaGVpZ2h0IjozMjAsIndpZHRoIjozMjAsInBhdGgiOiIiLCJzcmMiOiJodHRwOi8vbG9jYWxob3N0L2ZhZTY0MC5wbmcifV0sInR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwiY29udGVudCI6IntcIm5hbWVcIjpcIjIwNDhcIixcInR5cGVcIjpcImFwcGxpY2F0aW9uXCIsXCJkZXNjcmlwdGlvblwiOlwiMjA0OCBhbXBwaW5nIFN0b3JlIFN0b3JlXCIsXCJ0aGVtZV9jb2xvclwiOlwiI0ZhRThFRlwiLFwic2l6ZVwiOlwiMzIwXCIsXCJwYWdlX3R5cGVcIjpcIm1vZGVsXCIsXCJwYWdlX2lkXCI6XCJtYWluX3BhZ2VcIixcImFjY2Vzc1wiOltdLFwicmVmZXJlbmNlXCI6XCJcIixcInN0b3JhZ2VcIjp7fX0ifQ==">
 <style>
@@ -77,7 +76,6 @@ body {
 .t-8192 { background: #b5025a; font-size: 20px; color: #fff; }
 .t-16384 { background: #f7ec5c; font-size: 20px; color: #fff; }
 .t-32768 { background: #6bb1bb; font-size: 20px; color: #fff; }
-/* 新增重置按钮样式 */
 #reset {
   margin-top: 20px;
   padding: 8px 20px;
@@ -99,7 +97,6 @@ body {
 <div id="score">得分：0</div>
 <div id="board"></div>
 <button id="reset">重置游戏</button>
-
 <script>
 const SIZE = 4;
 let grid = [];
@@ -107,16 +104,12 @@ let score = 0;
 const board = document.getElementById('board');
 const scoreEl = document.getElementById('score');
 const resetBtn = document.getElementById('reset');
-// 缓存键名
 const CACHE_KEY = '2048_game_data';
-// 2. 注册Service Worker（实现页面离线缓存）
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(err => console.log('SW注册失败：', err));
   });
 }
-
-// 3. 从localStorage加载游戏进度
 function loadGame() {
   const data = localStorage.getItem(CACHE_KEY);
   if (data) {
@@ -128,19 +121,13 @@ function loadGame() {
   }
   return false;
 }
-
-// 4. 保存游戏进度到localStorage
 function saveGame() {
   localStorage.setItem(CACHE_KEY, JSON.stringify({ g: grid, s: score }));
 }
-
-// 5. 清除游戏缓存（重置用）
 function clearGameCache() {
   localStorage.removeItem(CACHE_KEY);
 }
-
 function init() {
-  // 优先加载缓存，无缓存则初始化新游戏
   if (!loadGame()) {
     grid = Array(SIZE).fill().map(() => Array(SIZE).fill(0));
     score = 0;
@@ -149,7 +136,6 @@ function init() {
     render();
   }
 }
-
 function addNew() {
   let empty = [];
   for (let i=0; i<SIZE; i++)
@@ -159,7 +145,6 @@ function addNew() {
   let [x,y] = empty[Math.random()*empty.length|0];
   grid[x][y] = Math.random() < 0.9 ? 2 : 4;
 }
-
 function render() {
   board.innerHTML = '';
   for (let i=0; i<SIZE; i++) {
@@ -177,10 +162,8 @@ function render() {
     }
   }
   scoreEl.textContent = '得分：' + score;
-  // 渲染后自动保存进度
   saveGame();
 }
-
 function moveLine(arr) {
   let a = arr.filter(x => x);
   for (let i=0; i<a.length-1; i++) {
@@ -194,35 +177,30 @@ function moveLine(arr) {
   while (a.length < SIZE) a.push(0);
   return a;
 }
-
 function moveLeft() {
   let changed = false;
   const old = JSON.stringify(grid);
   for (let i=0; i<SIZE; i++) grid[i] = moveLine(grid[i]);
   return old !== JSON.stringify(grid);
 }
-
 function moveRight() {
   grid = grid.map(r => r.reverse());
   const c = moveLeft();
   grid = grid.map(r => r.reverse());
   return c;
 }
-
 function moveUp() {
   grid = grid[0].map((_,i) => grid.map(r => r[i]));
   const c = moveLeft();
   grid = grid[0].map((_,i) => grid.map(r => r[i]));
   return c;
 }
-
 function moveDown() {
   grid = grid[0].map((_,i) => grid.map(r => r[i]));
   const c = moveRight();
   grid = grid[0].map((_,i) => grid.map(r => r[i]));
   return c;
 }
-
 function go(fn) {
   const changed = fn();
   if (changed) {
@@ -233,8 +211,6 @@ function go(fn) {
     }, 70);
   }
 }
-
-// 键盘控制
 document.addEventListener('keydown', e => {
   switch(e.key) {
     case 'ArrowUp': go(moveUp); break;
@@ -243,8 +219,6 @@ document.addEventListener('keydown', e => {
     case 'ArrowRight': go(moveRight); break;
   }
 });
-
-// 触屏滑动
 let sx = 0, sy = 0;
 document.addEventListener('touchstart', e => {
   sx = e.changedTouches[0].clientX;
@@ -261,8 +235,6 @@ document.addEventListener('touchend', e => {
     else if (dy < -20) go(moveUp);
   }
 });
-
-// 6. 重置游戏事件
 resetBtn.addEventListener('click', () => {
   clearGameCache();
   grid = Array(SIZE).fill().map(() => Array(SIZE).fill(0));
@@ -271,7 +243,6 @@ resetBtn.addEventListener('click', () => {
   addNew();
   render();
 });
-
 init();
 </script>
 </body>
